@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Arbre de la famille</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;600&family=Figtree:wght@400;600&family=Noto+Sans+Arabic:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#082420;--deep:#041411;--ink:#f3f8f6;--soft:#b9d3cc;--h:#f6bd3a;--m:#4fe3e0;--a:#c3b9f2;--r:#ff9d8a;--card:#0b2b27;--ct:#f3f8f6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,"Noto Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Reem Kufi",Figtree,sans-serif;font-weight:600;line-height:1.1;margin:0}
+button,input{font:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--h);outline-offset:2px}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+.btn{min-height:44px;border:1px solid #4d7f78;background:var(--deep);color:var(--ink);border-radius:10px;padding:8px 14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+html,body{height:100%;overflow:hidden}
+#stage{position:relative;height:100vh;height:100dvh;overflow:hidden;background:radial-gradient(90% 55% at 50% 108%,#7a5a1499,transparent),radial-gradient(70% 60% at 50% 0,#0d4a43,transparent),var(--deep);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#world{position:absolute;left:0;top:0;transform-origin:0 0}
+#world svg{position:absolute;left:0;top:0;overflow:visible;fill:none;stroke-linecap:round}
+.g0{stroke:#061815;stroke-width:13}.g1{stroke-width:16;opacity:.08}.g2{stroke-width:9;opacity:.2}.g3{stroke-width:3.5;opacity:.95}
+.hi.g1{stroke-width:30;opacity:.18}.hi.g2{stroke-width:15;opacity:.38}.hi.g3{stroke-width:5.5;opacity:1}
+.q.g3,.wed.q{stroke-dasharray:9 10}
+.wed{stroke:#fff1c9;stroke-width:5}
+.ring circle{stroke:#fff1c9;stroke-width:2.4}.ring .bg{fill:#0b2b27}
+.ask circle{fill:#0b2b27;stroke:var(--r);stroke-width:2}.ask text{fill:var(--r);stroke:none;font:600 18px Figtree,sans-serif;text-anchor:middle}
+.plus{position:absolute;z-index:4;min-height:46px;padding:6px 14px;border:2px solid #fff1c9;border-radius:23px;background:var(--h);color:#221802;font-weight:600;font-size:16px;white-space:nowrap;box-shadow:0 0 0 5px #041411cc,0 4px 18px #000}
+#bar{position:absolute;left:12px;top:calc(12px + env(safe-area-inset-top));right:72px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;pointer-events:none}
+#bar>*{pointer-events:auto}#hint,#toast{margin:0;background:#0b2b27ee;border-radius:10px;padding:8px 12px;font-size:15px;line-height:1.35;pointer-events:none}#toast{border:1px solid var(--h)}
+#bar button{min-height:44px;border-radius:10px;padding:8px 14px;border:1px solid #4d7f78;background:var(--bg);color:var(--ink)}#bar #send,.go{border:0;background:var(--h);color:#221802;font-weight:600}
+@media(max-width:699px){#sheet:not(.form){max-height:54vh;max-height:54dvh}#stage.busy .zoom{display:none}#stage.busy #bar{right:12px}}
+#bar [hidden]{display:none}
+#sheet.form{max-height:86vh;max-height:86dvh}
+#sheet label{display:block;margin-top:12px;font-weight:600}#sheet label small{font-weight:400;color:var(--soft)}
+#sheet input:not([type=checkbox]),#sheet select,#sheet textarea{display:block;width:100%;min-height:46px;margin-top:4px;border:1px solid #4d7f78;border-radius:10px;background:var(--deep);color:var(--ink);padding:9px 12px;font:inherit;font-size:16px}
+#sheet .chk{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:400}#sheet .chk input{width:24px;height:24px;flex:none;accent-color:var(--h)}
+#sheet .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}#sheet .row button{min-height:46px;border-radius:10px;padding:8px 16px;border:1px solid #4d7f78;background:#15463f;color:var(--ink)}#sheet .row .go{border:0;background:var(--h);color:#221802}
+#sheet #wa{display:inline-flex;align-items:center;min-height:46px;border-radius:10px;padding:8px 16px;color:#221802;text-decoration:none}
+#err{color:#ffb4a4;margin:10px 0 0}
+.run{stroke:#fffbe6;stroke-width:5;stroke-dasharray:9 91;animation:run 3.2s linear infinite}
+@keyframes run{from{stroke-dashoffset:109}to{stroke-dashoffset:9}}
+#lang{font-size:15px!important;font-weight:600}
+[lang=ar]{line-height:1.6}
+.p{position:absolute;width:156px;height:78px;background:var(--card);color:var(--ct);border:1.5px solid var(--c);border-radius:20px;padding:6px 12px;text-align:center;line-height:1.18;font-size:15px;box-shadow:0 0 18px -4px var(--c)}
+.p b{display:block;font-weight:600}.p span{font-size:13px;color:var(--soft)}
+.p.dead{background:#061b18;border-style:dotted}
+.p.lit{box-shadow:0 0 30px 0 var(--c)}.p.sel{background:#5a430c;border:3px solid #ffe7a6;box-shadow:0 0 46px 6px var(--h)}
+.fly{position:absolute;width:5px;height:5px;border-radius:50%;background:#ffe9a8;box-shadow:0 0 12px 4px #f6bd3a77;pointer-events:none;animation:fly 9s ease-in-out infinite alternate}
+@keyframes fly{from{transform:translateY(30px);opacity:.08}to{transform:translateY(-70px);opacity:.8}}
+.zoom{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));display:grid;gap:8px}.zoom .btn{width:46px;padding:0;font-size:22px;background:var(--bg)}
+.key{position:absolute;inset:auto 0 0;padding:26px 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#041411e6 34%);color:var(--soft);font-size:13px;line-height:1.4;display:flex;flex-wrap:wrap;gap:3px 14px;pointer-events:none}
+.key svg{vertical-align:middle;margin-inline-end:5px}.key b{color:var(--r);padding-inline:9px}.key i{display:inline-block;width:22px;height:7px;border-radius:2px;margin-inline-end:6px;vertical-align:middle}
+#sheet{position:fixed;z-index:9;right:12px;bottom:12px;width:min(400px,calc(100% - 24px));max-height:62vh;overflow:auto;background:#0b2b27;color:var(--ink);border:1px solid #f6bd3a88;border-radius:18px;padding:18px;box-shadow:0 0 50px #000a}
+#sheet h3{font-size:24px;padding-inline-end:48px}#sheet dl{margin:12px 0;display:grid;grid-template-columns:92px minmax(0,1fr);gap:6px 10px}
+#sheet dt{color:var(--soft)}#sheet dd{margin:0}#sheet .note{background:#43340f;border-radius:10px;padding:10px 12px;margin:10px 0}
+#sheet a{color:var(--h)}#sheet .rel{border:0;background:#15463f;color:var(--ink);border-radius:8px;padding:9px 12px;margin:0 6px 6px 0;min-height:44px}
+#x{position:absolute;inset-inline-end:10px;top:10px;width:44px;height:44px;border:0;border-radius:10px;background:#15463f;color:var(--ink);font-size:22px}
+</style>
+<h1>Arbre de la famille</h1>
+<div id="stage"><div id="world"></div><div class="zoom"><button class="btn" id="zi" aria-label="Zoomer">+</button><button class="btn" id="zo" aria-label="Dézoomer">−</button><button class="btn" id="all" aria-label="Voir tout l’arbre">⤢</button><button class="btn" id="lang">عربي</button></div><div id="bar"><p id="hint">Touche une personne pour lui ajouter un proche.</p><button id="send" hidden></button><p id="toast" role="status" hidden></p></div><div class="key"><span><i style="background:var(--h)"></i><span data-b="H"></span></span><span><i style="background:var(--m)"></i><span data-b="M"></span></span><span><i style="background:var(--a)"></i>Familles alliées</span><span><i style="background:var(--r)"></i>Lignées d’archives</span><span><svg width="28" height="16" fill="none" stroke="#fff1c9" stroke-width="2"><circle cx="10" cy="8" r="6"/><circle cx="18" cy="8" r="6"/></svg>Mariés</span><span><svg width="28" height="16" fill="none" stroke="#b9d3cc" stroke-width="2.5"><path d="M14 0V7M4 15V7H24V15"/></svg>Enfants</span><span><svg width="28" height="16" stroke="#b9d3cc" stroke-width="3"><path d="M1 8H27" stroke-dasharray="5 5"/></svg>Lien à prouver</span><span><b>?</b> Parenté possible</span><span>Contour en points : décédé(e)</span></div></div>
+<aside id="sheet" hidden aria-live="polite"></aside>
+<script src="config.js"></script>
+<script>(async()=>{
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+/* ---- le lien contient le code familial ; les données de base sont chiffrées avec lui ---- */
+let code=location.hash.slice(1);try{if(/^\w{24}$/.test(code))localStorage.setItem("arbre-code",code);else code=localStorage.getItem("arbre-code")||""}catch{}
+const stop=m=>{const h=$("#hint");h.textContent=m;h.style.fontSize="18px"};
+let B;try{const raw=new Uint8Array(await(await fetch("base.enc")).arrayBuffer()),key=await crypto.subtle.importKey("raw",await crypto.subtle.digest("SHA-256",new TextEncoder().encode(code)),"AES-GCM",false,["decrypt"]);
+ B=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:raw.slice(0,12)},key,raw.slice(12))))}
+catch{return stop("Ouvre le lien complet que tu as reçu. — حلّ الرابط الكامل اللي جاك.")}
+document.title=B.title;$("h1").textContent=B.title;document.querySelectorAll("[data-b]").forEach(e=>e.textContent=B[e.dataset.b]);
+// P0 : id -> [nom, branche, colonne, génération, naissance, lieu, décès, lieu, n° acte, note] ; F0 : parents, enfants, lien à prouver
+const P0=B.P,F0=B.F,A=B.A;
+const AR={...{"décédé(e)":"متوفّي(ة)","décédé":"متوفّي","décédée":"متوفّية","avant la fiche de 1918":"قبل 1918","Mère inconnue":"الأم (ما نعرفوهاش)","Familles alliées":"النسابة","Lignées d’archives":"من الأرشيف","Mariés":"متزوّجين","Lien à prouver":"رابط لازم يتأكّد","Contour en points : décédé(e)":"حاشية منقّطة : متوفّي(ة)","Touche une personne pour lui ajouter un proche.":"كليكي على واحد باش تزيدلو واحد من فاميلتو.","Parent":"الأب / الأم","Frère / sœur":"خو / خت","Conjoint(e)":"الراجل / المرا","Enfant":"ولد / بنت","Naissance":"الزيادة","Décès":"الوفاة","Acte n°":"رقم العقد","Parents":"الوالدين","Fratrie":"الخاوة","Conjoint":"الراجل / المرا","Enfants":"الولاد","Parenté possible":"بالاك فاميلة","Date inconnue":"ما نعرفوش التاريخ","Voir la fiche d’archives":"شوف الورقة تاع الأرشيف","Modifier":"بدّل","Supprimer":"نحّي","Confirmer la suppression":"متأكّد؟ نحّي","Prénom et nom":"الاسم و اللقب","Date de naissance":"تاريخ الزيادة","jour/mois/année, ou l’année seule":"نهار/شهر/عام، ولا غير العام","Lieu de naissance":"بلاصة الزيادة","Personne décédée":"متوفّي(ة)، الله يرحمو(ها)","Date de décès":"تاريخ الوفاة","si tu la connais":"إذا تعرفو","Lieu de décès":"بلاصة الوفاة","Remarque":"ملاحظة","surnom, source, souvenir":"الكنية، منين جات المعلومة، ذكرى","Enregistrer":"سجّل","Annuler":"بطّل","Fermer":"غلق","Autre parent":"الوالد(ة) الآخر","Autre ou inconnu":"واحد آخر ولا ما نعرفش","Aussi parent de":"هو ثاني بّا ولا يمّا تاع","Ajouter un parent":"زيد الأب ولا الأم","Ajouter un frère ou une sœur":"زيد خو ولا خت","Ajouter un conjoint ou une conjointe":"زيد الراجل ولا المرا","Ajouter un enfant":"زيد ولد ولا بنت","Modifier la fiche":"بدّل المعلومات","de ":"تاع ","Enregistré pour toute la famille.":"تسجّل، الفاميلة كامل تقدر تشوفو.","Écris au moins un prénom ou un nom.":"أكتب على الأقل الاسم ولا اللقب.","Tu n’as pas le droit de supprimer cette fiche.":"ما عندكش الحق تنحّي هاذ الواحد.","Fiche supprimée.":"تنحّى.","Pas de réseau. C’est gardé sur ce téléphone et ça partira tout seul.":"ما كانش الكونيكسيون. راه محفوظ في التيليفون و يتبعت وحدو.","Enregistrer maintenant":"سجّل درك","Suppression impossible sans réseau.":"ما تقدرش تنحّي بلا كونيكسيون."},...B.AR};
+let lang="fr";try{lang=localStorage.getItem("arbre-langue")||(/^ar/.test(navigator.language)?"ar":"fr")}catch{}
+const t=s=>lang=="ar"&&Object.hasOwn(AR,s)?AR[s]:s;
+const nm=i=>esc(t(P[i][0]));
+const W=156,H=78,CX=202,CY=236;
+let P={},F=[],ids=[],g0=0;
+const pos=i=>[P[i][2]*CX+20,(P[i][3]-g0)*CY+20],mid=i=>pos(i)[0]+W/2;
+const yr=d=>(String(d||"").match(/(?:^|\/|vers )(\d{4})$/)||[])[1]||"";
+const line=i=>{const p=P[i],b=yr(p[4]),d=yr(p[6]);return b?b+(d?" – "+d:""):p[6]?(d?(lang=="ar"?"الوفاة ":"décès ")+d:t(p[6])):(p[5]||"").split(",")[0]};
+const col=i=>({H:"var(--h)",M:"var(--m)",A:"var(--a)",R:"var(--r)"})[P[i][1]];
+
+/* ---- données ajoutées : m = nouvelles personnes, e = fiches de base modifiées ---- */
+const KEY="arbre-ajouts";
+let R={m:{},e:{}},L={m:{},e:{}},db=null,busy=false,denied=false;
+try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(v&&v.m&&v.e)L=v}catch{}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(L))}catch{}};
+const all=k=>({...R[k],...L[k]});
+const count=()=>Object.keys(L.m).length+Object.keys(L.e).length;
+
+/* ---- placement ---- */
+const row=g=>Object.keys(P).filter(i=>P[i][3]===g);
+const spans=g=>F.filter(f=>f[0].length==2&&P[f[0][0]][3]===g).map(f=>f[0].map(i=>P[i][2]).sort((a,b)=>a-b));
+const free=(g,c)=>!row(g).some(i=>Math.abs(P[i][2]-c)<.99)&&!spans(g).some(([a,b])=>a<c&&c<b);
+const shift=(from,strict)=>{for(const i in P)if(strict?P[i][2]>from+.01:P[i][2]>=from-.01)P[i][2]++};
+const beside=(g,c)=>{let r=c,l=c,s=spans(g),x;while(x=s.find(([a,b])=>a<=r&&r<b))r=x[1];while(x=s.find(([a,b])=>a<l&&l<=b))l=x[0];
+ const t=r-c<=c-l?[r+1,l-1]:[l-1,r+1];for(const z of t)if(free(g,z))return z;
+ if(r-c<=c-l){shift(r,1);return r+1}shift(l,0);return l};
+const near=(g,c)=>{for(const d of[0,.5,-.5,1,-1,1.5,-1.5])if(free(g,c+d))return c+d;
+ let v=Math.max(...row(g).map(i=>P[i][2]).filter(x=>x<=c+.01)),x;if(!isFinite(v))v=c-1;while(x=spans(g).find(([a,b])=>a<=v&&v<b))v=x[1];shift(v,1);return v+1};
+const same=(a,b)=>a.length==b.length&&a.every(z=>b.includes(z));
+const spouses=i=>[...new Set(F.filter(f=>f[0].includes(i)).flatMap(f=>f[0]).filter(z=>z!=i))];
+const fields=(p,d)=>{p[0]=d.n;p[4]=d.b||"";p[5]=d.bp||"";p[6]=d.x?(d.d||"décédé(e)"):"";p[7]=d.x?d.dp||"":"";p[9]=d.o||""};
+const add=(id,d)=>{const t=d.t,to=String(d.to);if(!Object.hasOwn(P,to))return false;const me=P[to],g=me[3];
+ const mk=(br,c,gg)=>{const p=["",br,c,gg,"","","","","",""];fields(p,d);P[id]=p};
+ const kid=f=>{const gg=f[0].length?P[f[0][0]][3]+1:P[f[1][0]][3];let c;
+  if(f[1].length){const last=f[1].reduce((a,b)=>P[a][2]>P[b][2]?a:b);c=beside(gg,P[last][2])}
+  else c=near(gg,f[0].reduce((n,i)=>n+P[i][2],0)/f[0].length);
+  const br=[...f[0],to].map(i=>P[i][1]).find(b=>b!="A")||"A";mk(br,c,gg);f[1].push(id)};
+ if(t=="spouse"){mk("A",beside(g,me[2]),g);const solo=d.kids&&F.find(f=>f[0].length==1&&f[0][0]==to&&f[1].length);if(solo)solo[0].push(id);else F.push([[to,id],[]])}
+ else if(t=="parent"){let f=F.find(f=>f[1].includes(to));if(f&&f[0].length>1)return true;if(!f)F.push(f=[[],[to]]);
+  if(f[0].length){const o=f[0][0];mk(me[1],beside(g-1,P[o][2]),g-1)}else mk(me[1],near(g-1,f[1].reduce((n,i)=>n+P[i][2],0)/f[1].length),g-1);f[0].push(id)}
+ else if(t=="sib"){let f=F.find(f=>f[1].includes(to));if(!f)F.push(f=[[],[to]]);kid(f)}
+ else if(t=="child"){const ps=d.with&&P[d.with]?[to,String(d.with)]:[to];let f=F.find(f=>same(f[0],ps));if(!f)F.push(f=[ps,[]]);kid(f)}
+ return true};
+const build=()=>{P={};for(const i in P0)P[i]=[...P0[i]];F=F0.map(f=>[f[0].map(String),f[1].map(String),f[2]]);
+ let todo=Object.entries(all("m")).sort((a,b)=>(a[1].at||0)-(b[1].at||0)||(a[0]<b[0]?-1:1)),n;
+ do{n=todo.length;todo=todo.filter(([i,d])=>!add(i,d))}while(todo.length&&todo.length<n);
+ const e=all("e");for(const i in e)if(P[i])fields(P[i],e[i]);
+ ids=Object.keys(P);g0=Math.min(...ids.map(i=>P[i][3]))};
+
+/* ---- faisceaux ---- */
+const up=(i,s=new Set())=>{s.add(i);F.forEach(f=>f[1].includes(i)&&f[0].forEach(p=>s.has(p)||up(p,s)));return s};
+let sel=null;
+const el=(x,y0,b,X,y1)=>{const g=Math.sign(X-x),d=Math.min(16,Math.abs(X-x)/2);return d<2?`M${x} ${y0}V${y1}`:`M${x} ${y0}V${b-d}Q${x} ${b} ${x+g*d} ${b}H${X-g*d}Q${X} ${b} ${X} ${b+d}V${y1}`};
+const beam=(d,c,q,h)=>`<path class="g0" d="${d}"/>`+["g1","g2","g3"].map(g=>`<path class="${g}${q?" q":""}${h?" hi":""}" stroke="${c}" d="${d}"/>`).join("")+(h==2?`<path class="run" pathLength="100" d="${d}"/>`:"");
+const dot=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="6" fill="${c}"/>`;
+const rings=(x,y)=>`<g class="ring"><circle class="bg" cx="${x}" cy="${y}" r="17"/><circle cx="${x-4.5}" cy="${y}" r="6.5"/><circle cx="${x+4.5}" cy="${y}" r="6.5"/></g>`;
+const ask=(x,y)=>`<g class="ask"><circle cx="${x}" cy="${y}" r="14"/><text x="${x}" y="${y+6}">?</text></g>`;
+const joint=p=>{if(p.length<2)return mid(p[0]);const[l,r]=[...p].sort((a,b)=>mid(a)-mid(b)),full=row(P[l][3]).some(i=>P[i][2]>P[l][2]&&P[i][2]<P[r][2]);return full?pos(r)[0]-(CX-W)/2:(mid(l)+mid(r))/2};
+const lines=()=>{const a=up(sel||"1"),kids=new Set(F.filter(f=>sel&&f[0].includes(sel)).flatMap(f=>f[1])),base=[],hot=[],top=[],lanes={};
+ document.querySelectorAll(".p").forEach(c=>{c.classList.toggle("lit",a.has(c.dataset.i)||kids.has(c.dataset.i));c.classList.toggle("sel",c.dataset.i==sel)});
+ const info=F.map(([p,c])=>{const g=p.length?P[p[0]][3]:P[c[0]][3]-1,x=p.length?joint(p):c.reduce((n,z)=>n+mid(z),0)/c.length;if(!c.length)return{g,x,n:0};
+  const xs=[x,...c.map(mid)],lo=Math.min(...xs)-20,hi=Math.max(...xs)+20,t=lanes[g]??=[];let n=t.findIndex(v=>v.every(([u,w])=>hi<u||lo>w));if(n<0){n=t.length;t.push([])}t[n].push([lo,hi]);return{g,x,n}});
+ F.forEach(([p,c,q],k)=>{const{g,x,n}=info[k],y=(g-g0)*CY+20,my=y+H/2,two=p.length>1,b=y+H+46+n*Math.min(30,82/Math.max(1,(lanes[g]||[]).length-1));
+  if(two){const[l,r]=[...p].sort((a,b)=>mid(a)-mid(b));top.push(`<path class="wed${q?" q":""}" d="M${mid(l)+W/2} ${my}H${mid(r)-W/2}"/>`,rings(x,my))}
+  if(!c.length)return;
+  const y0=two?my+17:p.length?y+H:b-18,w=col(c[0]),seg=z=>el(x,y0,b,mid(z),pos(z)[1]);
+  base.push(beam(c.map(seg).join(""),w,q,0));
+  c.forEach(z=>{top.push(dot(mid(z),pos(z)[1],w));if(p.length&&a.has(z)||(kids.has(z)&&p.includes(sel)))hot.push(beam(seg(z),w,q,2))})});
+ const R="var(--r)",A1=pos(60),B1=pos(6),gx=pos(6)[0]-(CX-W)/2,A2=pos(55),B2=pos(43),yy=pos(52)[1]+H/2;
+ const y1=A1[1]+H+30,y2=B1[1]-26,ex=mid(6)-46,fx=mid(43)+46,y3=B2[1]-30;
+ base.push(beam(`M${mid(60)} ${A1[1]+H}V${y1-14}Q${mid(60)} ${y1} ${mid(60)+14} ${y1}H${gx-14}Q${gx} ${y1} ${gx} ${y1+14}V${y2-9}Q${gx} ${y2} ${gx+9} ${y2}H${ex-9}Q${ex} ${y2} ${ex} ${y2+9}V${B1[1]}`,R,1,sel==60||sel==6?1:0),
+  beam(el(mid(55),A2[1]+H,y3,fx,B2[1]),R,1,sel==55||sel==43?1:0),beam(`M${mid(52)+W/2} ${yy}H${mid(62)-W/2}`,R,1,0));
+ top.push(ask(gx,y1+44),ask((mid(55)+fx)/2,y3),ask((mid(52)+W/2+mid(62)-W/2)/2,yy));
+ $("#world svg").innerHTML=base.join("")+hot.join("")+top.join("")};
+
+/* ---- vue ---- */
+const st=$("#stage");let k=.8,tx=0,ty=0;
+const draw=()=>$("#world").style.transform=`translate(${tx}px,${ty}px) scale(${k})`;
+const at=(x,y,z)=>{k=z;tx=st.clientWidth/2-x*k;ty=st.clientHeight/2-y*k;draw()};
+const zoom=(f,x=st.clientWidth/2,y=st.clientHeight/2)=>{const n=Math.min(1.8,Math.max(.05,k*f));tx=x-(x-tx)*n/k;ty=y-(y-ty)*n/k;k=n;draw()};
+const fit=a=>{const xs=a.map(i=>pos(i)[0]),ys=a.map(i=>pos(i)[1]),l=Math.min(...xs),r=Math.max(...xs)+W,t=Math.min(...ys),b=Math.max(...ys)+H,g=$(".key").offsetHeight;at((l+r)/2,(t+b)/2,Math.min(1,(st.clientWidth-24)/(r-l),(st.clientHeight-g-24)/(b-t)));ty-=g/2;draw()};
+const home=()=>at(mid(1)-CX/2,pos(3)[1]+H/2,st.clientWidth<700?.72:.95);
+const render=()=>{const an=sel&&P[sel]?sel:"1",old=P[an]&&pos(an);build();if(sel&&!P[sel]){sel=null;hide()}
+ const an2=P[an]?an:"1",now=pos(an2);if(old&&an==an2){tx+=(old[0]-now[0])*k;ty+=(old[1]-now[1])*k;draw()}
+ $("#world").innerHTML='<svg width="1" height="1"></svg>'+ids.map(i=>`<button class="p${P[i][6]?" dead":""}" data-i="${i}" style="left:${pos(i)[0]}px;top:${pos(i)[1]}px;--c:${col(i)}"><b>${nm(i)}</b><span>${esc(line(i))}</span></button>`).join("");
+ lines();pills();bar()};
+$("#all").onclick=()=>fit(ids);$("#zi").onclick=()=>zoom(1.3);$("#zo").onclick=()=>zoom(1/1.3);
+const pt=new Map();let moved=0;
+const loc=e=>{const r=st.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+st.addEventListener("pointerdown",e=>{if(e.target.closest(".zoom,#bar"))return;if(!pt.size)moved=0;pt.set(e.pointerId,loc(e))});
+addEventListener("pointermove",e=>{const o=pt.get(e.pointerId);if(!o)return;const n=loc(e);
+ if(pt.size==1){moved+=Math.hypot(n[0]-o[0],n[1]-o[1]);tx+=n[0]-o[0];ty+=n[1]-o[1];draw()}
+ else{moved=99;const t=[...pt].find(([i])=>i!=e.pointerId)[1],d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])||1;zoom(d(n,t)/d(o,t),(n[0]+t[0])/2,(n[1]+t[1])/2)}
+ pt.set(e.pointerId,n)});
+for(const x of["pointerup","pointercancel"])addEventListener(x,e=>pt.delete(e.pointerId));
+st.addEventListener("wheel",e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),...loc(e))},{passive:false});
+
+/* ---- boutons d'ajout autour de la personne choisie ---- */
+const TYPES={parent:"Parent",sib:"Frère / sœur",spouse:"Conjoint(e)",child:"Enfant"};
+const pills=()=>{document.querySelectorAll(".plus").forEach(b=>b.remove());st.classList.toggle("busy",!!sel);if(!sel)return;const[x,y]=pos(sel),f=F.find(f=>f[1].includes(sel)),c=x+W/2,m=y+H/2;
+ const put=(k,css,lbl=t(TYPES[k]))=>$("#world").insertAdjacentHTML("beforeend",`<button class="plus" data-t="${k}" style="${css}">+ ${lbl}</button>`);
+ if(!f||f[0].length<2)put("parent",`left:${c}px;top:${y-60}px;transform:translateX(-50%)`);
+ put("sib",`left:${x-10}px;top:${m}px;transform:translate(-100%,-50%)`);put("spouse",`left:${x+W+10}px;top:${m}px;transform:translateY(-50%)`);
+ put("child",`left:${c}px;top:${y+H+14}px;transform:translateX(-50%)`)};
+
+/* ---- fiche ---- */
+const sh=$("#sheet");let mode="";
+const hide=()=>{sh.hidden=true;mode=""};
+const show=(h,m)=>{sh.innerHTML=`<button id="x" aria-label="${t("Fermer")}">×</button>`+h;sh.className=m=="view"?"":"form";sh.hidden=false;sh.scrollTop=0;mode=m};
+const K=[["55","43"],["60","6"],["52","62"]];
+const rel=(h,a)=>a.length?`<dt>${t(h)}</dt><dd>${a.map(i=>`<button class="rel" data-g="${i}">${nm(i)}</button>`).join("")}</dd>`:"";
+const place=(d,l)=>[/^déc/.test(d||"")?t("Date inconnue"):t(d),l].filter(Boolean).join(", ");
+const mine=i=>i in all("m");
+const used=i=>Object.values(all("m")).some(d=>d.to==i||d.with==i);
+const open=i=>{sel=i;const p=P[i],own=F.filter(f=>f[0].includes(i)),born=F.filter(f=>f[1].includes(i));$("#hint").hidden=true;lines();pills();
+ show(`<h3><bdi>${nm(i)}</bdi></h3><dl>${p[4]||p[5]?`<dt>${t("Naissance")}</dt><dd><bdi>${esc(place(p[4],p[5]))}</bdi></dd>`:""}${p[6]?`<dt>${t("Décès")}</dt><dd><bdi>${esc(place(p[6],p[7]))}</bdi></dd>`:""}${p[8]?`<dt>${t("Acte n°")}</dt><dd><bdi>${esc(p[8])}</bdi></dd>`:""}${rel("Parents",born.flatMap(f=>f[0]))}${rel("Fratrie",born.flatMap(f=>f[1]).filter(z=>z!=i))}${rel("Conjoint",spouses(i))}${rel("Enfants",own.flatMap(f=>f[1]))}${rel("Parenté possible",K.filter(z=>z.includes(i)).map(z=>z[0]==i?z[1]:z[0]))}</dl>${p[9]?`<div class="note">${esc(t(p[9]))}</div>`:""}${A[i]?`<p><a href="https://www.memoiredeshommes.defense.gouv.fr/recherche-globale/rechercher-dans-les-bases-nominatives?detail=${A[i]}" target="_blank" rel="noopener">${t("Voir la fiche d’archives")}</a></p>`:""}<div class="row"><button data-do="edit">${t("Modifier")}</button>${mine(i)&&!used(i)?`<button data-do="del">${t("Supprimer")}</button>`:""}</div>`,"view");
+ const small=st.clientWidth<700;at(mid(i),pos(i)[1]+H/2,small?.82:Math.max(k,.8));if(small){ty=st.clientHeight*.27-(pos(i)[1]+H/2)*k;draw()}};
+const form=(title,d,extra="")=>show(`<h3>${title}</h3><form id="f" novalidate><label>${t("Prénom et nom")}<input dir="auto" name="n" value="${esc(d.n)}" autocomplete="off" maxlength="80"></label>${extra}<label>${t("Date de naissance")} <small>${t("jour/mois/année, ou l’année seule")}</small><input dir="auto" name="b" value="${esc(d.b)}" maxlength="40" autocomplete="off"></label><label>${t("Lieu de naissance")}<input dir="auto" name="bp" value="${esc(d.bp)}" maxlength="100" autocomplete="off"></label><label class="chk"><input type="checkbox" name="x"${d.x?" checked":""}>${t("Personne décédée")}</label><div id="dead"${d.x?"":" hidden"}><label>${t("Date de décès")} <small>${t("si tu la connais")}</small><input dir="auto" name="d" value="${esc(/^déc/.test(d.d||"")?"":d.d)}" maxlength="40" autocomplete="off"></label><label>${t("Lieu de décès")}<input dir="auto" name="dp" value="${esc(d.dp)}" maxlength="100" autocomplete="off"></label></div><label>${t("Remarque")} <small>${t("surnom, source, souvenir")}</small><textarea dir="auto" name="o" rows="2" maxlength="600">${esc(d.o)}</textarea></label><p id="err" role="alert" hidden></p><div class="row"><button class="go">${t("Enregistrer")}</button><button type="button" data-do="back">${t("Annuler")}</button></div></form>`,"form");
+let task=null;
+const ask4=k=>{const i=sel;task={t:k,to:i};let x="";
+ if(k=="child"){const s=spouses(i);x=s.length?`<label>${t("Autre parent")}<select name="with">${s.map(z=>`<option value="${z}">${nm(z)}</option>`).join("")}<option value="">${t("Autre ou inconnu")}</option></select></label>`:""}
+ if(k=="spouse"){const f=F.find(f=>f[0].length==1&&f[0][0]==i&&f[1].length);if(f)x=`<label class="chk"><input type="checkbox" name="kids"><span>${t("Aussi parent de")} ${f[1].map(nm).join(", ")}</span></label>`}
+ form(t({parent:"Ajouter un parent",sib:"Ajouter un frère ou une sœur",spouse:"Ajouter un conjoint ou une conjointe",child:"Ajouter un enfant"}[k])+`<br><small style="font:16px Figtree,'Noto Sans Arabic',sans-serif;color:var(--soft)">${t("de ")}<bdi>${nm(i)}</bdi></small>`,{},x)};
+const say=m=>{const e=$("#toast");e.textContent=t(m);e.hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>e.hidden=true,6000)};
+const saved=()=>say(db&&!denied&&!count()?"Enregistré pour toute la famille.":"Pas de réseau. C’est gardé sur ce téléphone et ça partira tout seul.");
+const submit=async f=>{const v=Object.fromEntries(new FormData(f)),g=x=>(v[x]||"").trim();if(!g("n")){const e=$("#err");e.textContent=t("Écris au moins un prénom ou un nom.");e.hidden=false;f.n.focus();return}
+ const d={n:g("n"),b:g("b"),bp:g("bp"),x:!!v.x,d:v.x?g("d"):"",dp:v.x?g("dp"):"",o:g("o")};let id;
+ if(task.edit){id=task.edit;if(mine(id))L.m[id]={...all("m")[id],...d};else L.e[id]=d}
+ else{id="m"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);L.m[id]={...d,t:task.t,to:task.to,at:Date.now(),...(v.with?{with:v.with}:{}),...(v.kids?{kids:true}:{})}}
+ keep();denied=false;hide();render();open(id);await flush();saved()};
+const remove=async b=>{if(b.dataset.sure!="1"){b.dataset.sure=1;b.textContent=t("Confirmer la suppression");return}
+ const i=sel;if(i in R.m){if(!db)return say("Suppression impossible sans réseau.");try{await db.doc("members/"+i).delete()}catch{return say("Suppression impossible sans réseau.")}delete R.m[i]}
+ delete L.m[i];keep();sel=null;hide();render();say("Fiche supprimée.")};
+
+/* ---- enregistrement partagé : base Firebase, voir config.js ---- */
+const store=()=>{const u=window.ARBRE_DB;if(!u)return null;const url=p=>`${u.replace(/\/$/,"")}/arbre/${code}/${p}.json`,subs={};
+ const send=async(m,p,d)=>{const r=await fetch(url(p),{method:m,body:d===undefined?undefined:JSON.stringify(d)});if(!r.ok)throw Error(r.status);return r.json()};
+ const S={members:"m",edits:"e"},path=p=>p.replace(/^\w+/,c=>S[c]);
+ const log=(p,d)=>send("PUT","h/"+Date.now()+Math.random().toString(36).slice(2,7),{p,d:d??null,at:Date.now()}).catch(()=>{});
+ const pull=async c=>{const v=await send("GET",S[c])||{};subs[c]?.({docs:Object.entries(v).map(([id,d])=>({id,data:()=>d}))})};
+ const all=()=>Object.keys(subs).forEach(c=>pull(c).catch(()=>{}));
+ let q;const soon=()=>{clearTimeout(q);q=setTimeout(all,300)};
+ setTimeout(()=>{for(const c of["m","e"])try{const es=new EventSource(url(c));es.addEventListener("put",soon);es.addEventListener("patch",soon)}catch{}},0);
+ setInterval(()=>{if(!document.hidden){all();count()&&flush()}},30000);addEventListener("online",()=>{all();flush()});document.addEventListener("visibilitychange",()=>document.hidden||all());
+ return{doc:p=>({set:async d=>{await send("PUT",path(p),d);log(path(p),d)},delete:async()=>{await send("DELETE",path(p));log(path(p),null)}}),collection:c=>({onSnapshot:f=>{subs[c]=f;pull(c).catch(()=>{})}})}};
+const flush=async()=>{if(!db||busy)return;busy=true;try{for(const[k,c]of[["m","members"],["e","edits"]])for(const id of Object.keys(L[k])){const d=L[k][id];await db.doc(c+"/"+id).set(d);R[k][id]=d;if(L[k][id]===d)delete L[k][id];keep()}denied=false}catch{denied=true}busy=false;bar()};
+const bar=()=>{const n=count();$("#send").hidden=!n||!denied;$("#send").textContent=`${t("Enregistrer maintenant")} (${n})`;};
+(async()=>{db=store();if(!db)return bar();
+ const clean=(k,d)=>d&&typeof d.n=="string"&&(k=="e"||TYPES[d.t]);
+ for(const[k,c]of[["m","members"],["e","edits"]])try{db.collection(c).onSnapshot(s=>{const o={};s.docs.forEach(x=>{const d=x.data();if(/^\w{1,30}$/.test(x.id)&&clean(k,d))o[x.id]=d});if(s.metadata?.fromCache&&Object.keys(R[k]).length)return;R[k]=o;render();if(mode=="view"&&sel)refresh()},()=>{})}catch{}
+ await flush()})();
+const refresh=()=>{const a=[k,tx,ty];open(sel);[k,tx,ty]=a;draw()};
+$("#send").onclick=async()=>{await flush();saved()};
+sh.addEventListener("submit",e=>{e.preventDefault();submit(e.target)});
+sh.addEventListener("change",e=>{if(e.target.name=="x")$("#dead").hidden=!e.target.checked});
+sh.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.id=="x")return close();if(b.dataset.g)return open(b.dataset.g);const a=b.dataset.do;
+ if(a=="edit"){const p=P[sel];task={edit:sel};form(t("Modifier la fiche"),{n:p[0],b:p[4],bp:p[5],x:!!p[6],d:p[6],dp:p[7],o:p[9]})}
+ else if(a=="del")remove(b);else if(a=="back")open(sel);
+});
+const close=()=>{hide();sel=null;lines();pills()};
+st.addEventListener("click",e=>{if(moved>=8||e.target.closest(".zoom,#bar"))return;const q=e.target.closest(".plus");if(q)return ask4(q.dataset.t);const c=e.target.closest(".p");if(c)open(c.dataset.i);else if(mode=="view"||!mode)close()});
+addEventListener("keydown",e=>{if(e.key=="Escape")close()});
+for(let i=0;i<16;i++)st.insertAdjacentHTML("afterbegin",`<i class="fly" style="left:${(i*37+9)%100}%;top:${(i*53+18)%90}%;animation-delay:-${i*1.3}s;animation-duration:${7+i%5}s"></i>`);
+const words=[];for(const root of[$(".key"),$("#hint")]){const w=document.createTreeWalker(root,4);let n;while(n=w.nextNode())if(n.data.trim())words.push([n,n.data.trim(),n.data])}
+const speak=()=>{const ar=lang=="ar";words.forEach(([n,k,o])=>n.data=ar?o.replace(k,t(k)):o);for(const e of[sh,$("#bar"),$(".key")]){e.dir=ar?"rtl":"ltr";e.lang=lang}$("#lang").textContent=ar?"FR":"عربي";$("#lang").setAttribute("aria-label",ar?"Passer en français":"بالعربية")};
+$("#lang").onclick=()=>{lang=lang=="ar"?"fr":"ar";try{localStorage.setItem("arbre-langue",lang)}catch{}$("#toast").hidden=true;speak();render();if(mode=="view"&&sel)refresh();else if(mode)close()};
+speak();render();home();
+let lw=st.clientWidth;const ro=new ResizeObserver(()=>{if(Math.abs(st.clientWidth-lw)>40){lw=st.clientWidth;sel&&mode=="view"?open(sel):sel||home()}});ro.observe(st);
+})()</script></body></html>
